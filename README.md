@@ -11,6 +11,17 @@ Any logging implementation which implements `logr.Logger` can be used, and there
 
 It also contains a few preset log levels corresponding to levels provided by slog.
 
+By default slog renders `log.V(logf.VTrace)` as `DEBUG-4`. Use `logf.ReplaceAttr` as the handler's `ReplaceAttr` option to render it as `TRACE` instead (it also formats timestamps as UTC RFC 3339). The `replaceattr` package provides the individual building blocks (`Time`, `Level`) and `Chain` to combine them with your own functions:
+
+```go
+import "github.com/sdcio/logger/replaceattr"
+
+log := logr.FromSlogHandler(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+	Level:       logf.LevelTrace,
+	ReplaceAttr: replaceattr.Chain(logf.ReplaceAttr, myRedactAttr),
+}))
+```
+
 ```go
 package main
 
